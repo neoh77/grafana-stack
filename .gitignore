@@ -1,0 +1,7 @@
+# Cursor
+.cursor/
+
+# VS Code
+.vscode/
+.history/
+*.code-workspace
