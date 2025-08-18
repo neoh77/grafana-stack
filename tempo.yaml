@@ -1,0 +1,11 @@
+server:
+  http_listen_port: 3200
+
+storage:
+  trace:
+    backend: wal
+    wal:
+      path: /tmp/tempo/wal
+
+# The 'metrics' section is removed as it's causing an error for this minimal setup.
+# If you need to configure metrics, refer to official Tempo documentation for correct placement.

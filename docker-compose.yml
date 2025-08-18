@@ -1,0 +1,60 @@
+version: '3.8'
+services:
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    user: "472:472" # Grafana default user/group ID
+    command: ["sh", "-c", "chown -R 472:472 /var/lib/grafana && grafana-server"]
+    networks:
+      - grafana-mimir-loki-tempo
+
+  mimir:
+    image: grafana/mimir:latest
+    container_name: mimir
+    command: [ "-config.file=/etc/mimir/mimir.yaml" ]
+    volumes:
+      - mimir_data:/data
+      - ./mimir.yaml:/etc/mimir/mimir.yaml
+    ports:
+      - "9009:9009"
+    networks:
+      - grafana-mimir-loki-tempo
+
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    command: [ "-config.file=/etc/loki/loki.yaml" ]
+    volumes:
+      - loki_data:/loki
+      - ./loki.yaml:/etc/loki/loki.yaml
+    ports:
+      - "3100:3100"
+    networks:
+      - grafana-mimir-loki-tempo
+
+  tempo:
+    image: grafana/tempo:latest
+    container_name: tempo
+    command: ["sh", "-c", "chown -R 10001:10001 /tmp/tempo && /usr/bin/tempo -config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - tempo_data:/tmp/tempo
+      - ./tempo.yaml:/etc/tempo/tempo.yaml
+    user: "10001:10001" # Tempo default user/group ID
+    ports:
+      - "3200:3200"
+    networks:
+      - grafana-mimir-loki-tempo
+
+networks:
+  grafana-mimir-loki-tempo:
+    driver: bridge
+
+volumes:
+  grafana_data:
+  mimir_data:
+  loki_data:
+  tempo_data:
