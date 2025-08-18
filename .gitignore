@@ -5,3 +5,6 @@
 .vscode/
 .history/
 *.code-workspace
+
+# Docker volumes data
+data/

@@ -1,0 +1,29 @@
+server:
+  http_listen_port: 9009
+
+# Basic configuration for a single-binary Mimir instance
+# For production, you would configure individual components (e.g., ingester, distributor, querier)
+# and potentially a more robust storage backend (e.g., S3, GCS).
+
+common:
+#  path_prefix: /data # This line caused an error and is removed for a simple setup.
+  storage:
+    filesystem:
+      dir: /data
+
+# Configure the ingester to use the shared filesystem for WAL and data.
+# For a single binary, explicit ring configuration is often not needed at the top-level.
+ingester:
+  ring:
+    kvstore:
+      store: memberlist
+
+# Configure block storage (used by ingesters for writes, and other components for reads)
+blocks_storage:
+  backend: filesystem
+  filesystem:
+    dir: /data/blocks
+
+# We don't need explicit configurations for distributor, querier, store_gateway, compactor,
+# or alertmanager if running as a single binary and using default settings for these.
+# The 'common' section's storage configuration covers where the data will be stored.

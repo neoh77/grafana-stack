@@ -1,0 +1,47 @@
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+
+common:
+  storage:
+    filesystem:
+      path: /loki/chunks
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: memberlist
+
+schema_config:
+  configs:
+    - from: 2020-10-24
+      store: filesystem
+      object_store: filesystem
+      schema: v11
+      index:
+        prefix: index_
+        period: 24h
+
+compactor:
+  compaction_interval: 10m
+  retention_enabled: true
+  retention_period: 30d
+
+limits_config:
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+
+querier:
+  engine:
+    max_look_back_period: 0s
+
+ingester:
+  lifecycler:
+    ring:
+      kvstore:
+        store: memberlist
+      replication_factor: 1
+
+table_manager:
+  retention_deletes_enabled: true
+  retention_period: 30d
